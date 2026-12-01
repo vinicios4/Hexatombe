@@ -1,0 +1,612 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexatombe — Edição Pixel Art</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>HEXATOMBE</h1>
+  <p>Desafio das 6 fases • versão difícil</p>
+</header>
+
+<div class="wrap">
+  <main class="arena">
+    <div class="topline">
+      <span id="phaseTitle">FASE 1 — Os Ossudos</span>
+      <span id="enemyCount">Inimigos: 2</span>
+    </div>
+
+    <div class="arena-inner">
+
+      <div class="bars">
+        <div class="stat">
+          <label>
+            <strong>Você</strong>
+            <span id="playerHpText">100 / 100 HP</span>
+          </label>
+          <div class="bar">
+            <div class="fill" id="playerHpBar"></div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <label>
+            <strong id="enemyName">Esqueleto</strong>
+            <span id="enemyHpText">35 / 35 HP</span>
+          </label>
+          <div class="bar">
+            <div class="fill enemy" id="enemyHpBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="storyPanel" id="storyPanel">
+        <h3 id="storyTitle">
+          Prólogo: O Chamado das Seis Marcas
+        </h3>
+        <p id="storyText">
+          Uma história aguarda você…
+        </p>
+        <div class="objective" id="objectiveText">
+          Objetivo: descubra o que aconteceu neste lugar.
+        </div>
+        <button id="storyNext">
+          CAPÍTULO BLOQUEADO
+        </button>
+      </div>
+
+      <div class="scene" id="scene">
+
+        <div class="fighter" id="playerFighter">
+          <div class="sprite" id="playerSprite">🧙</div>
+          <div class="name" id="playerNameLabel">Guerreiro</div>
+          <div class="sub">O último desafiante</div>
+        </div>
+
+        <div>VS</div>
+
+        <div class="fighter" id="enemyFighter">
+          <div class="sprite enemySprite" id="enemySprite">💀</div>
+          <div class="name" id="enemyLabel">Esqueleto</div>
+          <div class="sub" id="enemySub">Ameaça comum</div>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <div class="overlayBox">
+            <h2>HEXATOMBE</h2>
+            <p>
+              Seis fases. Monstros mais fortes a cada etapa.
+              Ataques limitados a um por segundo.
+            </p>
+
+            <label for="warriorName">
+              Escolha o nome do aventureiro:
+            </label>
+
+            <input id="warriorName"
+              maxlength="18"
+              placeholder="Digite seu nome"
+              value="Guerreiro">
+
+            <label for="classChoice">
+              Escolha sua classe:
+            </label>
+
+            <select id="classChoice">
+              <option value="guerreiro">Guerreiro</option>
+              <option value="mago">Mago</option>
+              <option value="arqueiro">Arqueiro</option>
+              <option value="saqueador">Saqueador</option>
+            </select>
+
+            <button class="restart" id="startBtn">
+              COMEÇAR A AVENTURA
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="master" id="master">
+        Mestre: Prepare-se, desafiante!
+      </div>
+
+      <div class="controls">
+        <button class="attack" id="attackBtn" disabled>
+          ATACAR
+        </button>
+
+        <button class="guard" id="guardBtn" disabled>
+          DEFENDER
+        </button>
+
+        <button class="skill" id="skillBtn" disabled>
+          GOLPE ESPECIAL
+        </button>
+
+        <button class="heal" id="healBtn" disabled>
+          POÇÃO
+          (<span id="potions">5</span>)
+        </button>
+      </div>
+
+      <p>
+        Controles: Espaço para atacar, D para defender,
+        E para golpe especial e H para poção.
+      </p>
+
+    </div>
+  </main>
+
+  <aside class="side">
+    <h2>Jornada</h2>
+    <div class="phase-list" id="phaseList"></div>
+
+    <h2>Inventário</h2>
+    <div class="item">
+      Dano: <strong id="damageText">12</strong>
+    </div>
+
+    <div class="item">
+      Defesa: <strong id="defenseText">0</strong>
+    </div>
+
+    <div class="item">
+      Poções: <strong id="potionSide">5</strong>
+    </div>
+
+    <h2>Crônicas do Mestre</h2>
+    <div class="log" id="log">
+      A aventura aguarda seu primeiro passo…
+    </div>
+
+    <button class="restart" id="resetBtn">
+      RECOMEÇAR JOGO
+    </button>
+  </aside>
+</div>
+
+<div class="foot">
+  Jogo de fantasia fictício.
+  Abra o arquivo no navegador para jogar.
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+
+java script
+
+const stories = [
+  "Você acorda em uma floresta desconhecida. Seis marcas foram roubadas e a vila está em perigo.",
+  "Você chega a uma fortaleza abandonada. Os guardas protegem a primeira marca.",
+  "Na cripta amaldiçoada, alguém está roubando a energia dos selos.",
+  "No salão dos carrascos, o Mestre revela um segredo sobre o vilão.",
+  "A legião da ruína protege a entrada do trono.",
+  "No coração da fortaleza, o Senhor do Hexatombe espera."
+];
+
+const enemies = [
+  { name: "Esqueleto", icon: "💀", hp: 35, damage: 7 },
+  { name: "Cavaleiro Sombrio", icon: "🛡️", hp: 55, damage: 10 },
+  { name: "Guardião da Cripta", icon: "👹", hp: 75, damage: 13 },
+  { name: "Caveira Arqueira", icon: "🏹", hp: 90, damage: 15 },
+  { name: "Demônio da Ruína", icon: "🔥", hp: 115, damage: 17 },
+  { name: "Senhor do Hexatombe", icon: "👑", hp: 180, damage: 22 }
+];
+
+const classes = {
+  guerreiro: { hp: 120, damage: 15, icon: "⚔️" },
+  mago: { hp: 85, damage: 22, icon: "🧙" },
+  arqueiro: { hp: 100, damage: 18, icon: "🏹" },
+  saqueador: { hp: 110, damage: 17, icon: "🪓" }
+};
+
+let state = {};
+let busy = false;
+let lastAttack = 0;
+
+function say(message) {
+  document.getElementById("master").textContent =
+    "Mestre: " + message;
+
+  const log = document.getElementById("log");
+  log.innerHTML = message + "<br>" + log.innerHTML;
+}
+
+function startGame() {
+  const name =
+    document.getElementById("name").value.trim() || "Aventureiro";
+
+  const type = document.getElementById("class").value;
+  const chosen = classes[type];
+
+  state = {
+    name,
+    type,
+    phase: 0,
+    hp: chosen.hp,
+    maxHp: chosen.hp,
+    damage: chosen.damage,
+    potions: 5,
+    enemyHp: 35,
+    maxEnemyHp: 35,
+    guarding: false,
+    started: true,
+    specialReady: true
+  };
+
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("playerName").textContent = name;
+  document.getElementById("player").textContent = chosen.icon;
+
+  loadPhase();
+}
+
+function loadPhase() {
+  const enemy = enemies[state.phase];
+
+  state.enemyHp = enemy.hp;
+  state.maxEnemyHp = enemy.hp;
+
+  document.getElementById("phase").textContent =
+    "FASE " + (state.phase + 1);
+
+  document.getElementById("story").textContent =
+    stories[state.phase];
+
+  document.getElementById("enemy").textContent = enemy.icon;
+  document.getElementById("enemyName").textContent = enemy.name;
+
+  say("Você chegou à fase " + (state.phase + 1) + ". " +
+      stories[state.phase]);
+
+  update();
+}
+
+function update() {
+  document.getElementById("playerBar").style.width =
+    (state.hp / state.maxHp * 100) + "%";
+
+  document.getElementById("enemyBar").style.width =
+    (state.enemyHp / state.maxEnemyHp * 100) + "%";
+
+  document.getElementById("playerLife").textContent =
+    state.hp + " / " + state.maxHp;
+
+  document.getElementById("enemyLife").textContent =
+    state.enemyHp + " / " + state.maxEnemyHp;
+
+  document.getElementById("potions").textContent = state.potions;
+  document.getElementById("inventory").textContent = state.potions;
+  document.getElementById("damage").textContent = state.damage;
+}
+
+function animate(id, animation) {
+  const el = document.getElementById(id);
+
+  el.classList.remove(animation);
+  void el.offsetWidth;
+  el.classList.add(animation);
+
+  setTimeout(() => el.classList.remove(animation), 800);
+}
+
+function attack() {
+  if (!state.started || busy) return;
+
+  if (Date.now() - lastAttack < 1000) {
+    say("Aguarde um segundo entre os ataques!");
+    return;
+  }
+
+  lastAttack = Date.now();
+  state.enemyHp -= state.damage;
+
+  animate("player", "attack");
+  say("Você atacou e causou " + state.damage + " de dano!");
+
+  if (state.enemyHp <= 0) {
+    state.enemyHp = 0;
+    update();
+    victory();
+    return;
+  }
+
+  update();
+  enemyTurn();
+}
+
+function special() {
+  if (!state.started || busy || !state.specialReady) return;
+
+  state.specialReady = false;
+  state.enemyHp -= state.damage * 2;
+
+  animate("player", "attack");
+  say("GOLPE ESPECIAL! Dano dobrado!");
+
+  if (state.enemyHp <= 0) {
+    state.enemyHp = 0;
+    update();
+    victory();
+  } else {
+    update();
+    enemyTurn();
+  }
+
+  setTimeout(() => {
+    state.specialReady = true;
+  }, 5000);
+}
+
+function defend() {
+  if (!state.started || busy) return;
+
+  state.guarding = true;
+  say("Você preparou sua defesa!");
+
+  enemyTurn();
+}
+
+function heal() {
+  if (!state.started || busy || state.potions <= 0) return;
+
+  if (state.hp >= state.maxHp) {
+    say("Sua vida já está completa!");
+    return;
+  }
+
+  state.potions--;
+  state.hp = Math.min(state.maxHp, state.hp + 40);
+
+  animate("player", "healing");
+  say("Você usou uma poção e recuperou vida!");
+
+  update();
+  enemyTurn();
+}
+
+function enemyTurn() {
+  if (busy) return;
+
+  busy = true;
+
+  setTimeout(() => {
+    const enemy = enemies[state.phase];
+    let damage = enemy.damage;
+
+    if (state.guarding) {
+      damage = Math.ceil(damage * 0.3);
+      state.guarding = false;
+    }
+
+    state.hp = Math.max(0, state.hp - damage);
+
+    animate("enemy", "enemyAttack");
+
+    say(enemy.name + " atacou! Você perdeu " + damage + " de vida.");
+
+    update();
+    busy = false;
+
+    if (state.hp <= 0) {
+      state.started = false;
+      say("Você foi derrotado! Tente novamente.");
+    }
+  }, 500);
+}
+
+function victory() {
+  state.started = false;
+
+  say("VOCÊ PASSOU DE FASE! Recebeu recompensas!");
+
+  if (state.phase === 5) {
+    say("PARABÉNS! Você derrotou o Senhor do Hexatombe e salvou a vila!");
+
+    document.getElementById("story").textContent =
+      "FINAL: As seis marcas foram restauradas. A chama voltou ao altar, " +
+      "o portal foi fechado e a vila está salva. Uma nova lenda começou!";
+
+    return;
+  }
+
+  state.phase++;
+  state.damage += 5;
+  state.maxHp += 10;
+  state.hp = Math.min(state.maxHp, state.hp + 30);
+  state.potions++;
+
+  say("Recompensas: +5 dano, +10 vida máxima, cura e uma poção.");
+
+  update();
+
+  setTimeout(() => {
+    state.started = true;
+    loadPhase();
+  }, 2000);
+}
+
+CSS
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #090b13;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+header {
+    padding: 20px;
+    background: #171b2b;
+}
+
+h1 {
+    color: #e44848;
+    letter-spacing: 5px;
+}
+
+main {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: #171d2c;
+    border: 1px solid #424b60;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.scene {
+    min-height: 300px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-radius: 12px;
+    background:
+        linear-gradient(#10152266, #10152299),
+        linear-gradient(135deg, #283e50, #422c38, #101522);
+    transition: .3s;
+}
+
+.character {
+    font-size: 75px;
+    animation: idle 1s infinite alternate;
+}
+
+@keyframes idle {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-8px);
+    }
+}
+
+.attack {
+    animation: attack .35s;
+}
+
+@keyframes attack {
+    50% {
+        transform: translateX(55px) scale(1.2);
+    }
+}
+
+.enemyAttack {
+    animation: enemyAttack .35s;
+}
+
+@keyframes enemyAttack {
+    50% {
+        transform: translateX(-55px) scale(1.2);
+    }
+}
+
+.healing {
+    animation: healing .8s;
+}
+
+@keyframes healing {
+    50% {
+        transform: scale(1.3);
+        filter: drop-shadow(0 0 20px #48ff83);
+    }
+}
+
+.bar {
+    height: 18px;
+    background: #333;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 8px 0 15px;
+}
+
+.fill {
+    height: 100%;
+    background: #36d477;
+    transition: width .3s;
+}
+
+.enemyFill {
+    background: #e44848;
+}
+
+button {
+    border: none;
+    padding: 13px 18px;
+    margin: 5px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #e44848;
+    color: white;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+#master {
+    background: #252d42;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    min-height: 55px;
+}
+
+#story {
+    line-height: 1.6;
+}
+
+input,
+select {
+    padding: 10px;
+    border-radius: 6px;
+    margin: 8px;
+}
+
+.hidden {
+    display: none;
+}
+
+#log {
+    text-align: left;
+    max-height: 150px;
+    overflow: auto;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .scene {
+        min-height: 220px;
+    }
+
+    .character {
+        font-size: 55px;
+    }
+}
+
+
